@@ -55,7 +55,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final int PICK_CONTACT = 42;
-    private static final String APP_DOWNLOAD_URL = "https://play.google.com/store/apps/details?id=com.sangram.splitcircle";
+    private static final String APP_DOWNLOAD_URL = "https://play.google.com/store/apps/details?id=" + BuildConfig.APPLICATION_ID;
     private static final String API_KEY = "AIzaSyCZhiH4nlvfcDwHPyqZ_9D9awtv0B7DxTo";
     private static final String PROJECT_ID = "splitcircle-ca1c8";
     private static final String AUTH_BASE = "https://identitytoolkit.googleapis.com/v1/accounts:";
