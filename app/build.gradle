@@ -7,10 +7,10 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.sangram.splitcircle'
+        applicationId 'com.snd.splitcircle'
         minSdk 24
         targetSdk 36
-        versionCode 5
+        versionCode 6
         versionName '2.1'
         buildConfigField 'String', 'PRIVACY_URL', '"' + (providers.gradleProperty('privacyUrl').orElse('').get()) + '"'
         buildConfigField 'String', 'DELETION_URL', '"' + (providers.gradleProperty('deletionUrl').orElse('').get()) + '"'
