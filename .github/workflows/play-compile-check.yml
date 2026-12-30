@@ -1,0 +1,36 @@
+name: Play API 36 compile check (unsigned)
+on:
+  push:
+    branches: [play-v2.1-build]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+          cache-disabled: true
+      - name: Install Android SDK
+        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Compile and lint unsigned candidate
+        run: gradle --no-daemon -PunsignedTestBuild=true :app:lintRelease :app:bundleRelease
+      - name: Upload unsigned compile check only
+        uses: actions/upload-artifact@v4
+        with:
+          name: SplitCircle-v2.1-UNSIGNED-COMPILE-CHECK
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 3

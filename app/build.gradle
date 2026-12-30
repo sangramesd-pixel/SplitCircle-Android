@@ -4,13 +4,56 @@ plugins {
 
 android {
     namespace 'com.sangram.splitcircle'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.sangram.splitcircle'
         minSdk 23
-        targetSdk 35
-        versionCode 3
+        targetSdk 36
+        versionCode 4
         versionName '2.1'
+        buildConfigField 'String', 'PRIVACY_URL', '"' + (providers.gradleProperty('privacyUrl').orElse('').get()) + '"'
+        buildConfigField 'String', 'DELETION_URL', '"' + (providers.gradleProperty('deletionUrl').orElse('').get()) + '"'
+    }
+
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    def keyFile = System.getenv('PLAY_UPLOAD_KEYSTORE')
+    signingConfigs {
+        release {
+            if (keyFile) {
+                storeFile file(keyFile)
+                storePassword System.getenv('PLAY_UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('PLAY_UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('PLAY_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keyFile) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'bundleRelease') {
+        task.doFirst {
+            if (providers.gradleProperty('unsignedTestBuild').orElse('false').get() == 'true') {
+                if (System.getenv('PLAY_UPLOAD_KEYSTORE')) throw new GradleException('Unsigned smoke build must not receive signing credentials.')
+                return
+            }
+            ['privacyUrl', 'deletionUrl'].each { name ->
+                def url = providers.gradleProperty(name).orElse('').get()
+                if (!(url ==~ /https:\/\/[^\s"\\]+/)) throw new GradleException("Set a valid HTTPS ${name} before release.")
+            }
+            ['PLAY_UPLOAD_KEYSTORE', 'PLAY_UPLOAD_STORE_PASSWORD', 'PLAY_UPLOAD_KEY_ALIAS', 'PLAY_UPLOAD_KEY_PASSWORD'].each { name ->
+                if (!System.getenv(name)) throw new GradleException("Missing private release signing configuration: ${name}")
+            }
+        }
     }
 }
