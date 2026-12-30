@@ -23,8 +23,15 @@ jobs:
         with:
           gradle-version: '8.11.1'
           cache-disabled: true
-      - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Verify Android SDK installation
+        run: |
+          command -v sdkmanager
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/aapt2"
       - name: Compile and lint unsigned candidate
         run: gradle --no-daemon -PunsignedTestBuild=true :app:lintRelease :app:bundleRelease
       - name: Upload unsigned compile check only
